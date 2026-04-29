@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: erpHead('Detalle de pasajero')}">
+	<title>Lleva ERP</title>
+</head>
+<body>
+<div class="d-flex" style="min-height: 100vh;">
+	<th:block th:replace="~{fragments/layout :: sidebar}"/>
+
+	<div class="erp-main flex-grow-1 d-flex flex-column">
+		<th:block th:replace="~{fragments/layout :: topbar}"/>
+
+		<main class="flex-grow-1 p-4 p-lg-5">
+			<nav aria-label="breadcrumb" class="mb-3">
+				<ol class="breadcrumb mb-0">
+					<li class="breadcrumb-item"><a th:href="@{/passengers}">Pasajeros (CRM)</a></li>
+					<li class="breadcrumb-item active" aria-current="page">Detalle</li>
+				</ol>
+			</nav>
+
+			<div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+				<div>
+					<h1 class="page-title h3 mb-2" th:text="${passenger.fullName}">Nombre</h1>
+					<div class="d-flex flex-wrap gap-2">
+						<span class="badge bg-secondary">client</span>
+						<span class="badge bg-danger" th:if="${passenger.isBanned == true}">Bloqueado</span>
+						<span class="badge bg-success" th:if="${passenger.isBanned != true}">Activo</span>
+					</div>
+				</div>
+				<div class="d-flex flex-wrap gap-2">
+					<a th:href="@{/passengers}" class="btn btn-outline-secondary btn-sm">← Volver</a>
+					<form th:action="@{/passengers/toggle-ban/{id}(id=${passenger.id})}" method="post" class="m-0">
+						<button type="submit"
+								class="btn btn-sm"
+								th:classappend="${passenger.isBanned == true} ? ' btn-success' : ' btn-danger'"
+								th:text="${passenger.isBanned == true} ? 'Desbloquear' : 'Bloquear'">Bloquear</button>
+					</form>
+				</div>
+			</div>
+
+			<div class="card content-card border-0 shadow-sm rounded-3">
+				<div class="card-header bg-white fw-semibold">Datos de contacto</div>
+				<div class="card-body">
+					<dl class="row small mb-0">
+						<dt class="col-sm-3 text-muted">DNI</dt>
+						<dd class="col-sm-9" th:text="${passenger.dni != null ? passenger.dni : '—'}">—</dd>
+						<dt class="col-sm-3 text-muted">Teléfono</dt>
+						<dd class="col-sm-9" th:text="${passenger.phone != null ? passenger.phone : '—'}">—</dd>
+						<dt class="col-sm-3 text-muted">Correo</dt>
+						<dd class="col-sm-9" th:text="${passenger.email != null ? passenger.email : '—'}">—</dd>
+						<dt class="col-sm-3 text-muted">ID</dt>
+						<dd class="col-sm-9"><code class="user-select-all small" th:text="${passenger.id}">—</code></dd>
+					</dl>
+				</div>
+			</div>
+		</main>
+	</div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"/>
+</body>
+</html>

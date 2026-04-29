@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: erpHead('Error')}">
+	<title>Error · Lleva ERP</title>
+</head>
+<body class="bg-light">
+<div class="min-vh-100 d-flex align-items-center py-5">
+	<div class="container" style="max-width: 560px;">
+		<div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+			<div class="card-body p-4 p-md-5 text-center">
+				<p class="text-uppercase text-muted small mb-1">Lleva ERP</p>
+				<h1 class="display-4 fw-bold text-danger mb-2" th:text="${status}">500</h1>
+				<p class="fs-5 fw-semibold text-dark mb-3" th:text="${error}">Error</p>
+				<p class="text-muted small mb-4" th:if="${message != null and !#strings.isEmpty(message)}" th:text="${message}">
+					Descripción del error.
+				</p>
+				<p class="text-muted small mb-4" th:if="${message == null or #strings.isEmpty(message)}">
+					No hay mensaje detallado. Revisa la consola del servidor o activa
+					<code>server.error.include-message</code> en <code>application.properties</code>.
+				</p>
+				<p class="text-muted small mb-4" th:if="${path != null}">
+					<span class="text-secondary">Ruta:</span>
+					<code th:text="${path}">/</code>
+				</p>
+				<div class="alert alert-light border text-start small text-secondary mb-4" role="note"
+					 th:if="${status != null and status == 500}">
+					<strong>Si acabas de ver este error al cargar el dashboard:</strong> suele deberse a que la aplicación
+					no puede conectar con PostgreSQL (red, DNS, firewall, VPN o URL/credenciales en
+					<code>application.properties</code>). Comprueba también que el host de Supabase resuelva con
+					<code>nslookup</code>.
+				</div>
+				<a th:href="@{/}" class="btn btn-primary px-4">Volver al inicio</a>
+			</div>
+		</div>
+	</div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"/>
+</body>
+</html>

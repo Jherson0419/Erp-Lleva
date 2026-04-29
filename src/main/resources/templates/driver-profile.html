@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: erpHead('Ficha de conductor')}">
+	<title>Lleva ERP</title>
+</head>
+<body>
+<div class="d-flex" style="min-height: 100vh;">
+	<th:block th:replace="~{fragments/layout :: sidebar}"/>
+
+	<div class="erp-main flex-grow-1 d-flex flex-column">
+		<th:block th:replace="~{fragments/layout :: topbar}"/>
+
+		<main class="flex-grow-1 p-4 p-lg-5">
+			<nav aria-label="breadcrumb" class="mb-3">
+				<ol class="breadcrumb mb-0">
+					<li class="breadcrumb-item"><a th:href="@{/drivers}">Flota y Conductores</a></li>
+					<li class="breadcrumb-item active" aria-current="page">Ficha</li>
+				</ol>
+			</nav>
+
+			<div class="d-flex flex-wrap align-items-start gap-3 mb-4">
+				<img th:if="${profile.profilePicUrl != null}"
+					 th:src="${profile.profilePicUrl}" alt="Foto de perfil"
+					 class="rounded-3 border shadow-sm" style="width: 120px; height: 120px; object-fit: cover;">
+				<div class="flex-grow-1">
+					<h1 class="page-title h3 mb-2" th:text="${profile.fullName}">Nombre</h1>
+					<div class="d-flex flex-wrap gap-2 mb-2">
+						<span class="badge bg-secondary" th:text="${profile.role}">rol</span>
+						<span class="badge bg-info text-dark" th:if="${profile.isDriverApplicant == true}">Postulante conductor</span>
+						<span class="badge bg-success" th:if="${profile.isApproved == true}">Aprobado</span>
+						<span class="badge bg-warning text-dark" th:if="${profile.isApproved != true}">Sin aprobar</span>
+						<span class="badge bg-danger" th:if="${profile.isBanned == true}">Suspendido</span>
+					</div>
+					<p class="text-muted small mb-0" th:if="${profile.id != null}">
+						ID: <code class="user-select-all" th:text="${profile.id}">uuid</code>
+					</p>
+				</div>
+				<div class="d-flex flex-column align-items-stretch align-items-md-end gap-2">
+					<a th:href="@{/drivers}" class="btn btn-outline-secondary btn-sm">← Volver al listado</a>
+				</div>
+			</div>
+
+			<!-- Solo solicitudes pendientes: recordatorio + acción tras revisar documentos -->
+			<div class="alert alert-warning border-0 d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4"
+				 th:if="${profile.isApproved != true and profile.isBanned != true}"
+				 role="region" aria-label="Aprobación">
+				<div class="small mb-0">
+					<strong>Paso 1:</strong> revisa datos personales, vehículo y <a href="#documentos">documentos</a> más abajo.
+					<strong class="d-block mt-1">Paso 2:</strong> cuando esté conforme, aprueba la solicitud.
+				</div>
+				<form th:action="@{/drivers/approve/{id}(id=${profile.id})}" method="post" class="m-0">
+					<button type="submit" class="btn btn-success fw-semibold px-4">Aprobar solicitud</button>
+				</form>
+			</div>
+
+			<div class="row g-4">
+				<div class="col-lg-6">
+					<div class="card content-card border-0 shadow-sm rounded-3 h-100">
+						<div class="card-header bg-white fw-semibold">Datos personales</div>
+						<div class="card-body">
+							<dl class="row small mb-0">
+								<dt class="col-sm-4 text-muted">Teléfono</dt>
+								<dd class="col-sm-8" th:text="${profile.phone}">—</dd>
+								<dt class="col-sm-4 text-muted">Email</dt>
+								<dd class="col-sm-8" th:text="${profile.email != null ? profile.email : '—'}">—</dd>
+								<dt class="col-sm-4 text-muted">DNI</dt>
+								<dd class="col-sm-8" th:text="${profile.dni != null ? profile.dni : '—'}">—</dd>
+								<dt class="col-sm-4 text-muted">Nacimiento</dt>
+								<dd class="col-sm-8" th:text="${profile.birthDate != null ? profile.birthDate : '—'}">—</dd>
+								<dt class="col-sm-4 text-muted">Alta</dt>
+								<dd class="col-sm-8" th:text="${profile.createdAt != null ? profile.createdAt : '—'}">—</dd>
+							</dl>
+						</div>
+					</div>
+				</div>
+				<div class="col-lg-6">
+					<div class="card content-card border-0 shadow-sm rounded-3 h-100">
+						<div class="card-header bg-white fw-semibold">Licencia</div>
+						<div class="card-body">
+							<dl class="row small mb-0">
+								<dt class="col-sm-4 text-muted">Nº licencia</dt>
+								<dd class="col-sm-8" th:text="${profile.licenseNumber != null ? profile.licenseNumber : '—'}">—</dd>
+								<dt class="col-sm-4 text-muted">Categoría</dt>
+								<dd class="col-sm-8" th:text="${profile.licenseCategory != null ? profile.licenseCategory : '—'}">—</dd>
+								<dt class="col-sm-4 text-muted">Calificación</dt>
+								<dd class="col-sm-8">
+									<span th:if="${profile.driverRating != null}">
+										<i class="fa-solid fa-star text-warning"></i>
+										<span th:text="${profile.driverRating}">0</span>
+									</span>
+									<span th:if="${profile.driverRating == null}">—</span>
+								</dd>
+							</dl>
+						</div>
+					</div>
+				</div>
+				<div class="col-12">
+					<div class="card content-card border-0 shadow-sm rounded-3">
+						<div class="card-header bg-white fw-semibold">Vehículo</div>
+						<div class="card-body">
+							<dl class="row small mb-0">
+								<dt class="col-md-2 text-muted">Marca</dt>
+								<dd class="col-md-4" th:text="${profile.carBrand != null ? profile.carBrand : '—'}">—</dd>
+								<dt class="col-md-2 text-muted">Modelo</dt>
+								<dd class="col-md-4" th:text="${profile.carModel != null ? profile.carModel : '—'}">—</dd>
+								<dt class="col-md-2 text-muted">Año</dt>
+								<dd class="col-md-4" th:text="${profile.carYear != null ? profile.carYear : '—'}">—</dd>
+								<dt class="col-md-2 text-muted">Color</dt>
+								<dd class="col-md-4" th:text="${profile.carColor != null ? profile.carColor : '—'}">—</dd>
+								<dt class="col-md-2 text-muted">Placa</dt>
+								<dd class="col-md-4" th:text="${profile.carPlate != null ? profile.carPlate : '—'}">—</dd>
+							</dl>
+						</div>
+					</div>
+				</div>
+				<div class="col-12">
+					<div class="card content-card border-0 shadow-sm rounded-3">
+						<div class="card-header bg-white fw-semibold">Vencimientos</div>
+						<div class="card-body">
+							<dl class="row small mb-0">
+								<dt class="col-md-3 text-muted">SOAT</dt>
+								<dd class="col-md-3" th:text="${profile.soatExpiration != null ? profile.soatExpiration : '—'}">—</dd>
+								<dt class="col-md-3 text-muted">Revisión técnica</dt>
+								<dd class="col-md-3" th:text="${profile.technicalReviewExpiration != null ? profile.technicalReviewExpiration : '—'}">—</dd>
+								<dt class="col-md-3 text-muted">Tarjeta de propiedad</dt>
+								<dd class="col-md-3" th:text="${profile.propertyCardExpiration != null ? profile.propertyCardExpiration : '—'}">—</dd>
+							</dl>
+						</div>
+					</div>
+				</div>
+				<div class="col-12" id="documentos">
+					<div class="card content-card border-0 shadow-sm rounded-3">
+						<div class="card-header bg-white fw-semibold">Documentos (revisar antes de aprobar)</div>
+						<div class="card-body">
+							<div class="row g-3">
+								<div class="col-6 col-md-4 col-lg-2 text-center" th:if="${profile.dniFrontUrl != null}">
+									<a th:href="${profile.dniFrontUrl}" target="_blank" rel="noopener" class="d-block small">DNI frente</a>
+									<img th:src="${profile.dniFrontUrl}" class="img-fluid rounded border mt-1" alt="DNI frente" style="max-height: 100px; object-fit: cover;">
+								</div>
+								<div class="col-6 col-md-4 col-lg-2 text-center" th:if="${profile.dniBackUrl != null}">
+									<a th:href="${profile.dniBackUrl}" target="_blank" rel="noopener" class="d-block small">DNI dorso</a>
+									<img th:src="${profile.dniBackUrl}" class="img-fluid rounded border mt-1" alt="DNI dorso" style="max-height: 100px; object-fit: cover;">
+								</div>
+								<div class="col-6 col-md-4 col-lg-2 text-center" th:if="${profile.licenseUrl != null}">
+									<a th:href="${profile.licenseUrl}" target="_blank" rel="noopener" class="d-block small">Licencia</a>
+									<img th:src="${profile.licenseUrl}" class="img-fluid rounded border mt-1" alt="Licencia" style="max-height: 100px; object-fit: cover;">
+								</div>
+								<div class="col-6 col-md-4 col-lg-2 text-center" th:if="${profile.soatUrl != null}">
+									<a th:href="${profile.soatUrl}" target="_blank" rel="noopener" class="d-block small">SOAT</a>
+									<img th:src="${profile.soatUrl}" class="img-fluid rounded border mt-1" alt="SOAT" style="max-height: 100px; object-fit: cover;">
+								</div>
+								<div class="col-6 col-md-4 col-lg-2 text-center" th:if="${profile.propertyCardUrl != null}">
+									<a th:href="${profile.propertyCardUrl}" target="_blank" rel="noopener" class="d-block small">Tarjeta propiedad</a>
+									<img th:src="${profile.propertyCardUrl}" class="img-fluid rounded border mt-1" alt="Tarjeta" style="max-height: 100px; object-fit: cover;">
+								</div>
+							</div>
+							<p th:if="${profile.dniFrontUrl == null and profile.dniBackUrl == null and profile.licenseUrl == null and profile.soatUrl == null and profile.propertyCardUrl == null}"
+							   class="text-muted small mb-0">No hay URLs de documentos registradas.</p>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Repetir acción al final de la ficha (después de documentos) -->
+			<div class="card border-0 shadow-sm rounded-3 mt-4 bg-light"
+				 th:if="${profile.isApproved != true and profile.isBanned != true}">
+				<div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3 py-3">
+					<span class="small text-muted mb-0">¿Documentación correcta? Aprueba la solicitud.</span>
+					<form th:action="@{/drivers/approve/{id}(id=${profile.id})}" method="post" class="m-0">
+						<button type="submit" class="btn btn-success fw-semibold">Aprobar solicitud</button>
+					</form>
+				</div>
+			</div>
+		</main>
+	</div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"/>
+</body>
+</html>

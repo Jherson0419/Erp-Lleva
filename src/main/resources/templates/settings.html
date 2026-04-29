@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: erpHead('Configuración del sistema')}">
+	<title>Lleva ERP</title>
+</head>
+<body>
+<div class="d-flex" style="min-height: 100vh;">
+	<th:block th:replace="~{fragments/layout :: sidebar}"/>
+
+	<div class="erp-main flex-grow-1 d-flex flex-column">
+		<th:block th:replace="~{fragments/layout :: topbar}"/>
+
+		<main class="flex-grow-1 p-4 p-lg-5">
+			<h1 class="page-title h3 mb-2">Configuración del sistema</h1>
+			<p class="text-muted small mb-4">Panel de control de precios y comisiones de la plataforma.</p>
+
+			<div th:if="${successMessage}" class="alert alert-success border-0 shadow-sm rounded-3 mb-4" role="alert" th:text="${successMessage}">
+				Guardado.
+			</div>
+
+			<form th:action="@{/settings/save}" th:object="${settings}" method="post"
+				  id="settingsForm"
+				  novalidate
+				  onsubmit="return validateSettingsForm(this);">
+				<input type="hidden" th:field="*{id}">
+
+				<div class="row g-4">
+					<div class="col-lg-6">
+						<div class="card content-card border-0 shadow-sm rounded-3 h-100">
+							<div class="card-header bg-white fw-semibold border-bottom">
+								<i class="fa-solid fa-tag text-primary me-2" aria-hidden="true"></i>
+								Precios
+							</div>
+							<div class="card-body">
+								<div class="mb-3">
+									<label for="baseFare" class="form-label fw-medium">Tarifa base (S/.)</label>
+									<input type="number" class="form-control" id="baseFare" th:field="*{baseFare}"
+										   step="0.01" min="0" required
+										   th:classappend="${#fields.hasErrors('baseFare')} ? ' is-invalid'">
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('baseFare')}" th:errors="*{baseFare}"></div>
+								</div>
+								<div class="mb-0">
+									<label for="costPerKm" class="form-label fw-medium">Costo por kilómetro (S/.)</label>
+									<input type="number" class="form-control" id="costPerKm" th:field="*{costPerKm}"
+										   step="0.01" min="0" required
+										   th:classappend="${#fields.hasErrors('costPerKm')} ? ' is-invalid'">
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('costPerKm')}" th:errors="*{costPerKm}"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-6">
+						<div class="card content-card border-0 shadow-sm rounded-3 h-100">
+							<div class="card-header bg-white fw-semibold border-bottom">
+								<i class="fa-solid fa-percent text-info me-2" aria-hidden="true"></i>
+								Plataforma
+							</div>
+							<div class="card-body">
+								<div class="mb-3">
+									<label for="commissionPercent" class="form-label fw-medium">Porcentaje de comisión (%)</label>
+									<input type="number" class="form-control" id="commissionPercent" th:field="*{commissionPercent}"
+										   step="0.01" min="0" required
+										   th:classappend="${#fields.hasErrors('commissionPercent')} ? ' is-invalid'">
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('commissionPercent')}" th:errors="*{commissionPercent}"></div>
+								</div>
+								<div class="mb-0">
+									<label for="minimumTripValue" class="form-label fw-medium">Valor mínimo de viaje (S/.)</label>
+									<input type="number" class="form-control" id="minimumTripValue" th:field="*{minimumTripValue}"
+										   step="0.01" min="0" required
+										   th:classappend="${#fields.hasErrors('minimumTripValue')} ? ' is-invalid'">
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('minimumTripValue')}" th:errors="*{minimumTripValue}"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="mt-4 d-flex flex-wrap gap-2">
+					<button type="submit" class="btn btn-primary btn-lg px-5">
+						<i class="fa-solid fa-floppy-disk me-2" aria-hidden="true" title="Guardar"></i>
+						Guardar cambios
+					</button>
+				</div>
+			</form>
+		</main>
+	</div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"/>
+<script>
+	function validateSettingsForm(form) {
+		const ids = ['baseFare', 'costPerKm', 'commissionPercent', 'minimumTripValue'];
+		let ok = true;
+		ids.forEach(function (id) {
+			const el = document.getElementById(id);
+			if (!el) return;
+			const v = parseFloat(el.value);
+			if (el.value === '' || isNaN(v) || v < 0) {
+				el.classList.add('is-invalid');
+				ok = false;
+			} else {
+				el.classList.remove('is-invalid');
+			}
+		});
+		if (!ok) {
+			form.classList.add('was-validated');
+		}
+		return ok;
+	}
+</script>
+</body>
+</html>

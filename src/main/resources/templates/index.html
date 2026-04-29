@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: erpHead('Resumen de Operaciones')}">
+	<title>Lleva ERP</title>
+</head>
+<body>
+<div class="d-flex" style="min-height: 100vh;">
+	<th:block th:replace="~{fragments/layout :: sidebar}"/>
+
+	<div class="erp-main flex-grow-1 d-flex flex-column">
+		<th:block th:replace="~{fragments/layout :: topbar}"/>
+
+		<main class="flex-grow-1 p-4 p-lg-5">
+			<h1 class="page-title h3 mb-4">Resumen de Operaciones</h1>
+
+			<div class="row g-4 mb-4">
+				<div class="col-md-4">
+					<div class="card kpi-card kpi-card--drivers border-0 shadow-sm h-100">
+						<div class="kpi-card__icon-bg" aria-hidden="true">
+							<i class="fa-solid fa-id-card"></i>
+						</div>
+						<div class="card-body">
+							<h6 class="text-muted text-uppercase small fw-semibold mb-2">Total conductores</h6>
+							<p class="display-6 mb-0 fw-bold text-dark" th:text="${stats.totalDrivers}">0</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="card kpi-card kpi-card--passengers border-0 shadow-sm h-100">
+						<div class="kpi-card__icon-bg" aria-hidden="true">
+							<i class="fa-solid fa-user-group"></i>
+						</div>
+						<div class="card-body">
+							<h6 class="text-muted text-uppercase small fw-semibold mb-2">Total pasajeros</h6>
+							<p class="display-6 mb-0 fw-bold text-dark" th:text="${stats.totalPassengers}">0</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="card kpi-card kpi-card--rides border-0 shadow-sm h-100">
+						<div class="kpi-card__icon-bg" aria-hidden="true">
+							<i class="fa-solid fa-route"></i>
+						</div>
+						<div class="card-body">
+							<h6 class="text-muted text-uppercase small fw-semibold mb-2">Viajes completados</h6>
+							<p class="display-6 mb-0 fw-bold text-dark" th:text="${stats.totalCompletedRides}">0</p>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="card table-card content-card border-0 shadow-sm rounded-3 overflow-hidden">
+				<div class="card-header border-0 rounded-0">
+					Últimos Movimientos en Tiempo Real
+				</div>
+				<div class="card-body p-0">
+					<div class="table-responsive">
+						<table class="table table-hover align-middle mb-0">
+							<thead class="table-dark">
+							<tr>
+								<th class="ps-4">Origen</th>
+								<th>Destino</th>
+								<th>Precio final</th>
+								<th>Método de pago</th>
+								<th class="pe-4">Estado</th>
+							</tr>
+							</thead>
+							<tbody>
+							<tr th:each="ride : ${stats.recentRides}">
+								<td class="ps-4" th:text="${ride.originName}">—</td>
+								<td th:text="${ride.destName}">—</td>
+								<td th:text="${ride.finalPrice}">—</td>
+								<td th:text="${ride.paymentMethod}">—</td>
+								<td class="pe-4">
+									<span th:switch="${ride.status != null ? #strings.toLowerCase(ride.status) : 'unknown'}">
+										<span th:case="'finished'" class="badge bg-success" th:text="${ride.status}">finished</span>
+										<span th:case="'cancelled'" class="badge bg-danger" th:text="${ride.status}">cancelled</span>
+										<span th:case="'canceled'" class="badge bg-danger" th:text="${ride.status}">canceled</span>
+										<span th:case="'pending'" class="badge bg-warning text-dark" th:text="${ride.status}">pending</span>
+										<span th:case="'requested'" class="badge bg-warning text-dark" th:text="${ride.status}">requested</span>
+										<span th:case="'in_progress'" class="badge bg-info text-dark" th:text="${ride.status}">in_progress</span>
+										<span th:case="'accepted'" class="badge bg-primary" th:text="${ride.status}">accepted</span>
+										<span th:case="'unknown'" class="badge bg-secondary">—</span>
+										<span th:case="*" class="badge bg-secondary" th:text="${ride.status}">—</span>
+									</span>
+								</td>
+							</tr>
+							<tr th:if="${stats.recentRides == null or stats.recentRides.isEmpty()}">
+								<td colspan="5" class="text-center text-muted py-5">No hay viajes recientes.</td>
+							</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</main>
+	</div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"/>
+</body>
+</html>

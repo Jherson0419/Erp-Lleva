@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: erpHead('Directorio de Flota y Conductores')}">
+	<title>Lleva ERP</title>
+</head>
+<body>
+<div class="d-flex" style="min-height: 100vh;">
+	<th:block th:replace="~{fragments/layout :: sidebar}"/>
+
+	<div class="erp-main flex-grow-1 d-flex flex-column">
+		<th:block th:replace="~{fragments/layout :: topbar}"/>
+
+		<main class="flex-grow-1 p-4 p-lg-5">
+			<h1 class="page-title h3 mb-4">Directorio de Flota y Conductores</h1>
+
+			<div class="card content-card border-0 shadow-sm rounded-3 overflow-hidden">
+				<div class="card-header bg-white border-0 pt-3 px-3 pb-0">
+					<ul class="nav nav-tabs card-header-tabs flex-wrap gap-1 border-bottom-0" id="driverTabs" role="tablist">
+						<li class="nav-item" role="presentation">
+							<button class="nav-link active fw-semibold" id="tab-active" data-bs-toggle="tab"
+									data-bs-target="#pane-active" type="button" role="tab"
+									aria-controls="pane-active" aria-selected="true">
+								Activos
+								<span class="badge rounded-pill bg-secondary ms-1" th:text="${#lists.size(activeDrivers)}">0</span>
+							</button>
+						</li>
+						<li class="nav-item" role="presentation">
+							<button class="nav-link fw-semibold" id="tab-pending" data-bs-toggle="tab"
+									data-bs-target="#pane-pending" type="button" role="tab"
+									aria-controls="pane-pending" aria-selected="false">
+								Pendientes
+								<span class="badge rounded-pill bg-warning text-dark ms-1" th:text="${#lists.size(pendingDrivers)}">0</span>
+							</button>
+						</li>
+						<li class="nav-item" role="presentation">
+							<button class="nav-link fw-semibold" id="tab-banned" data-bs-toggle="tab"
+									data-bs-target="#pane-banned" type="button" role="tab"
+									aria-controls="pane-banned" aria-selected="false">
+								Suspendidos
+								<span class="badge rounded-pill bg-danger ms-1" th:text="${#lists.size(bannedDrivers)}">0</span>
+							</button>
+						</li>
+					</ul>
+				</div>
+				<div class="card-body p-0">
+					<div class="tab-content" id="driverTabsContent">
+						<!-- Activos -->
+						<div class="tab-pane fade show active" id="pane-active" role="tabpanel" aria-labelledby="tab-active"
+							 tabindex="0">
+							<div class="table-responsive">
+								<table class="table table-hover align-middle mb-0">
+									<thead class="table-dark">
+									<tr>
+										<th class="ps-4">Nombre</th>
+										<th>Teléfono</th>
+										<th>Vehículo</th>
+										<th>Calificación</th>
+										<th class="pe-4">Acciones</th>
+									</tr>
+									</thead>
+									<tbody>
+									<tr th:each="driver : ${activeDrivers}">
+										<td class="ps-4" th:text="${driver.fullName}">—</td>
+										<td th:text="${driver.phone}">—</td>
+										<td>
+											<th:block th:if="${driver.carModel != null or driver.carPlate != null}">
+												<span th:text="${driver.carModel != null ? driver.carModel : '—'}">Modelo</span>
+												<span th:if="${driver.carModel != null and driver.carPlate != null}"> — </span>
+												<span th:if="${driver.carPlate != null}" th:text="${driver.carPlate}">Placa</span>
+											</th:block>
+											<span th:if="${driver.carModel == null and driver.carPlate == null}" class="text-muted">—</span>
+										</td>
+										<td>
+											<span th:if="${driver.driverRating != null}">
+												<i class="fa-solid fa-star text-warning" aria-hidden="true"></i>
+												<span th:text="${driver.driverRating}">0</span>
+											</span>
+											<span th:if="${driver.driverRating == null}" class="text-muted">—</span>
+										</td>
+										<td class="pe-4">
+											<div class="d-flex flex-wrap align-items-center gap-1 justify-content-end">
+												<a th:href="@{/drivers/{id}(id=${driver.id})}" class="btn btn-sm btn-outline-primary">Ver perfil</a>
+												<form th:action="@{/drivers/toggle-ban/{id}(id=${driver.id})}" method="post" class="d-inline">
+													<button type="submit" class="btn btn-sm btn-danger">Suspender</button>
+												</form>
+											</div>
+										</td>
+									</tr>
+									<tr th:if="${activeDrivers == null or activeDrivers.isEmpty()}">
+										<td colspan="5" class="text-center text-muted py-5">No hay conductores activos.</td>
+									</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+
+						<!-- Pendientes -->
+						<div class="tab-pane fade" id="pane-pending" role="tabpanel" aria-labelledby="tab-pending" tabindex="0">
+							<div class="alert alert-info border-0 small mx-3 mt-3 mb-0" role="status">
+								<strong>Flujo recomendado:</strong> abre <strong>Revisar solicitud</strong>, verifica datos y documentos en la ficha, y recién allí usa
+								<strong>Aprobar solicitud</strong>. No apruebes desde el listado hasta haber revisado.
+							</div>
+							<div class="table-responsive">
+								<table class="table table-hover align-middle mb-0">
+									<thead class="table-dark">
+									<tr>
+										<th class="ps-4">Nombre</th>
+										<th>Teléfono</th>
+										<th>Vehículo</th>
+										<th>Calificación</th>
+										<th class="pe-4">Acciones</th>
+									</tr>
+									</thead>
+									<tbody>
+									<tr th:each="driver : ${pendingDrivers}">
+										<td class="ps-4" th:text="${driver.fullName}">—</td>
+										<td th:text="${driver.phone}">—</td>
+										<td>
+											<th:block th:if="${driver.carModel != null or driver.carPlate != null}">
+												<span th:text="${driver.carModel != null ? driver.carModel : '—'}">Modelo</span>
+												<span th:if="${driver.carModel != null and driver.carPlate != null}"> — </span>
+												<span th:if="${driver.carPlate != null}" th:text="${driver.carPlate}">Placa</span>
+											</th:block>
+											<span th:if="${driver.carModel == null and driver.carPlate == null}" class="text-muted">—</span>
+										</td>
+										<td>
+											<span th:if="${driver.driverRating != null}">
+												<i class="fa-solid fa-star text-warning" aria-hidden="true"></i>
+												<span th:text="${driver.driverRating}">0</span>
+											</span>
+											<span th:if="${driver.driverRating == null}" class="text-muted">—</span>
+										</td>
+										<td class="pe-4">
+											<a th:href="|@{/drivers/{id}(id=${driver.id})}#documentos|"
+											   class="btn btn-sm btn-primary">Revisar solicitud</a>
+										</td>
+									</tr>
+									<tr th:if="${pendingDrivers == null or pendingDrivers.isEmpty()}">
+										<td colspan="5" class="text-center text-muted py-5">No hay solicitudes pendientes.</td>
+									</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+
+						<!-- Suspendidos -->
+						<div class="tab-pane fade" id="pane-banned" role="tabpanel" aria-labelledby="tab-banned" tabindex="0">
+							<div class="table-responsive">
+								<table class="table table-hover align-middle mb-0">
+									<thead class="table-dark">
+									<tr>
+										<th class="ps-4">Nombre</th>
+										<th>Teléfono</th>
+										<th>Vehículo</th>
+										<th>Calificación</th>
+										<th class="pe-4">Acciones</th>
+									</tr>
+									</thead>
+									<tbody>
+									<tr th:each="driver : ${bannedDrivers}">
+										<td class="ps-4" th:text="${driver.fullName}">—</td>
+										<td th:text="${driver.phone}">—</td>
+										<td>
+											<th:block th:if="${driver.carModel != null or driver.carPlate != null}">
+												<span th:text="${driver.carModel != null ? driver.carModel : '—'}">Modelo</span>
+												<span th:if="${driver.carModel != null and driver.carPlate != null}"> — </span>
+												<span th:if="${driver.carPlate != null}" th:text="${driver.carPlate}">Placa</span>
+											</th:block>
+											<span th:if="${driver.carModel == null and driver.carPlate == null}" class="text-muted">—</span>
+										</td>
+										<td>
+											<span th:if="${driver.driverRating != null}">
+												<i class="fa-solid fa-star text-warning" aria-hidden="true"></i>
+												<span th:text="${driver.driverRating}">0</span>
+											</span>
+											<span th:if="${driver.driverRating == null}" class="text-muted">—</span>
+										</td>
+										<td class="pe-4">
+											<div class="d-flex flex-wrap align-items-center gap-1 justify-content-end">
+												<a th:href="@{/drivers/{id}(id=${driver.id})}" class="btn btn-sm btn-outline-primary">Ver perfil</a>
+												<form th:action="@{/drivers/toggle-ban/{id}(id=${driver.id})}" method="post" class="d-inline">
+													<button type="submit" class="btn btn-sm btn-warning text-dark fw-semibold">Reactivar Cuenta</button>
+												</form>
+											</div>
+										</td>
+									</tr>
+									<tr th:if="${bannedDrivers == null or bannedDrivers.isEmpty()}">
+										<td colspan="5" class="text-center text-muted py-5">No hay cuentas suspendidas.</td>
+									</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</main>
+	</div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"/>
+</body>
+</html>

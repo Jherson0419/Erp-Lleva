@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: erpHead('Detalle de ticket')}">
+	<title>Lleva ERP</title>
+</head>
+<body>
+<div class="d-flex" style="min-height: 100vh;">
+	<th:block th:replace="~{fragments/layout :: sidebar}"/>
+
+	<div class="erp-main flex-grow-1 d-flex flex-column">
+		<th:block th:replace="~{fragments/layout :: topbar}"/>
+
+		<main class="flex-grow-1 p-4 p-lg-5">
+			<nav aria-label="breadcrumb" class="mb-3">
+				<ol class="breadcrumb mb-0">
+					<li class="breadcrumb-item"><a th:href="@{/support}">Soporte y Disputas</a></li>
+					<li class="breadcrumb-item active" aria-current="page">Ticket</li>
+				</ol>
+			</nav>
+
+			<div class="card content-card border-0 shadow-sm rounded-3">
+				<div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+					<div>
+						<h1 class="h4 fw-bold mb-1" th:text="${ticket.subject}">Asunto</h1>
+						<p class="small text-muted mb-0">
+							<span th:text="${ticket.createdAt != null ? #temporals.format(ticket.createdAt, 'dd/MM/yyyy HH:mm') : '—'}"></span>
+							<span class="mx-1">·</span>
+							<span th:text="${ticket.status != null ? ticket.status : '—'}"></span>
+						</p>
+					</div>
+					<a th:href="@{/support}" class="btn btn-outline-secondary btn-sm">← Volver</a>
+				</div>
+				<div class="card-body">
+					<h2 class="h6 text-muted text-uppercase small">Usuario</h2>
+					<p class="mb-4" th:text="${ticket.profile != null and ticket.profile.fullName != null ? ticket.profile.fullName : '—'}">—</p>
+					<h2 class="h6 text-muted text-uppercase small">Descripción</h2>
+					<div class="p-3 bg-light rounded-3 small" style="white-space: pre-wrap;" th:text="${ticket.description != null ? ticket.description : 'Sin descripción.'}"></div>
+				</div>
+			</div>
+		</main>
+	</div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"/>
+</body>
+</html>

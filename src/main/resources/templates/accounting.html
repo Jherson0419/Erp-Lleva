@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: erpHead('Contabilidad')}">
+	<title>Lleva ERP</title>
+</head>
+<body>
+<div class="d-flex" style="min-height: 100vh;">
+	<th:block th:replace="~{fragments/layout :: sidebar}"/>
+
+	<div class="erp-main flex-grow-1 d-flex flex-column">
+		<th:block th:replace="~{fragments/layout :: topbar}"/>
+
+		<main class="flex-grow-1 p-4 p-lg-5">
+			<h1 class="page-title h3 mb-4">Contabilidad · Cartera de conductores</h1>
+
+			<div class="row g-4 mb-4">
+				<div class="col-md-6">
+					<div class="card content-card shadow-sm rounded-3 h-100 border-0 border-start border-danger border-4">
+						<div class="card-body">
+							<h6 class="text-muted text-uppercase small fw-semibold mb-2">Total cuentas por cobrar</h6>
+							<p class="display-6 mb-0 fw-bold text-danger"
+							   th:text="${#numbers.formatDecimal(totalAccountsReceivable, 1, 'COMMA', 2, 'POINT')}">0.00</p>
+							<p class="small text-muted mb-0 mt-2">Suma del saldo adeudado (balances negativos).</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="card content-card shadow-sm rounded-3 h-100 border-0 border-start border-warning border-4">
+						<div class="card-body">
+							<h6 class="text-muted text-uppercase small fw-semibold mb-2">Conductores en deuda</h6>
+							<p class="display-6 mb-0 fw-bold text-dark" th:text="${driversInDebt}">0</p>
+							<p class="small text-muted mb-0 mt-2">Choferes con saldo menor a cero.</p>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="card content-card border-0 shadow-sm rounded-3 overflow-hidden">
+				<div class="card-header bg-white fw-semibold border-bottom">
+					Saldos por conductor
+				</div>
+				<div class="card-body p-0">
+					<div class="table-responsive">
+						<table class="table table-hover align-middle mb-0">
+							<thead class="table-dark">
+							<tr>
+								<th class="ps-4">Conductor</th>
+								<th>Teléfono</th>
+								<th>Vehículo (placa)</th>
+								<th>Saldo actual</th>
+								<th class="pe-4 text-end">Acciones</th>
+							</tr>
+							</thead>
+							<tbody>
+							<tr th:each="d : ${drivers}">
+								<td class="ps-4 fw-medium" th:text="${d.fullName}">—</td>
+								<td th:text="${d.phone != null ? d.phone : '—'}">—</td>
+								<td th:text="${d.carPlate != null ? d.carPlate : '—'}">—</td>
+								<td>
+									<th:block th:with="bal=${d.walletBalance != null ? d.walletBalance : T(java.math.BigDecimal).ZERO}">
+										<span th:if="${bal.compareTo(T(java.math.BigDecimal).ZERO) < 0}"
+											  class="fw-semibold text-danger"
+											  th:text="${#numbers.formatDecimal(bal, 1, 'COMMA', 2, 'POINT')}">-0.00</span>
+										<span th:if="${bal.compareTo(T(java.math.BigDecimal).ZERO) >= 0}"
+											  class="fw-semibold text-success"
+											  th:text="${#numbers.formatDecimal(bal, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+									</th:block>
+								</td>
+								<td class="pe-4 text-end">
+									<button type="button"
+											class="btn btn-sm btn-outline-primary"
+											data-bs-toggle="modal"
+											data-bs-target="#adjustBalanceModal"
+											th:attr="data-driver-id=${d.id},
+											         data-driver-name=${d.fullName},
+											         data-driver-balance=${d.walletBalance != null ? d.walletBalance : 0}">
+										<i class="fa-solid fa-scale-balanced me-1" aria-hidden="true"></i>
+										Ajustar saldo
+									</button>
+								</td>
+							</tr>
+							<tr th:if="${drivers == null or drivers.isEmpty()}">
+								<td colspan="5" class="text-center text-muted py-5">No hay conductores registrados.</td>
+							</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</main>
+	</div>
+</div>
+
+<!-- Modal simulado: registro de pago / ajuste (sin backend aún) -->
+<div class="modal fade" id="adjustBalanceModal" tabindex="-1" aria-labelledby="adjustBalanceModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered">
+		<div class="modal-content border-0 shadow">
+			<div class="modal-header border-0 pb-0">
+				<h5 class="modal-title fw-semibold" id="adjustBalanceModalLabel">Ajustar saldo</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+			</div>
+			<div class="modal-body">
+				<p class="small text-muted mb-3">Simulación de registro de pago o abono. Conecta este formulario a un endpoint cuando definas la lógica contable.</p>
+				<dl class="row small mb-3">
+					<dt class="col-4 text-muted">Conductor</dt>
+					<dd class="col-8 mb-0" id="modalDriverName">—</dd>
+					<dt class="col-4 text-muted">Saldo actual</dt>
+					<dd class="col-8 mb-0" id="modalDriverBalance">—</dd>
+				</dl>
+				<form id="adjustBalanceForm" action="#" method="get" onsubmit="return false;">
+					<input type="hidden" id="modalDriverId" name="driverId" value="">
+					<div class="mb-3">
+						<label for="paymentAmount" class="form-label small fw-semibold">Monto del abono (S/)</label>
+						<input type="number" step="0.01" min="0" class="form-control" id="paymentAmount" placeholder="0.00">
+					</div>
+					<div class="mb-3">
+						<label for="paymentNote" class="form-label small fw-semibold">Nota / referencia</label>
+						<input type="text" class="form-control" id="paymentNote" placeholder="Voucher, Yape, etc.">
+					</div>
+				</form>
+			</div>
+			<div class="modal-footer border-0 pt-0">
+				<button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+				<button type="button" class="btn btn-primary" id="btnSimulateSave">
+					Registrar (simulado)
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"/>
+<script>
+	document.getElementById('adjustBalanceModal').addEventListener('show.bs.modal', function (event) {
+		const btn = event.relatedTarget;
+		if (!btn) return;
+		const name = btn.getAttribute('data-driver-name') || '—';
+		const id = btn.getAttribute('data-driver-id') || '';
+		const bal = btn.getAttribute('data-driver-balance') || '0';
+		document.getElementById('modalDriverName').textContent = name;
+		document.getElementById('modalDriverId').value = id;
+		document.getElementById('modalDriverBalance').textContent = bal;
+		document.getElementById('paymentAmount').value = '';
+		document.getElementById('paymentNote').value = '';
+	});
+	document.getElementById('btnSimulateSave').addEventListener('click', function () {
+		const modalEl = document.getElementById('adjustBalanceModal');
+		const instance = bootstrap.Modal.getInstance(modalEl);
+		if (instance) instance.hide();
+	});
+</script>
+</body>
+</html>
